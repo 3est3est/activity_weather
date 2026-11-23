@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'activity_detail_page.dart';
+import 'activity_form_page.dart';
 
 class ActivityListPage extends StatelessWidget {
   const ActivityListPage({super.key});
@@ -44,6 +45,18 @@ class ActivityListPage extends StatelessWidget {
                 );
               },
             ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {
+          Navigator.push<void>(
+            context,
+            MaterialPageRoute<void>(
+              builder: (context) => const ActivityFormPage(),
+            ),
+          );
+        },
+        tooltip: 'เพิ่มกิจกรรม',
+        child: const Icon(Icons.add),
+      ),
     );
   }
 }
