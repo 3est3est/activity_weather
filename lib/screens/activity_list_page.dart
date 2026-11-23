@@ -1,14 +1,12 @@
 import 'package:flutter/material.dart';
 
+import 'activity_detail_page.dart';
+
 class ActivityListPage extends StatelessWidget {
   const ActivityListPage({super.key});
 
   static const activities = <Map<String, String>>[
-    {
-      'title': 'เดินชมธรรมชาติในสวนสาธารณะ',
-      'date': '24 ต.ค. 2026',
-      'detail': 'เดินในสวน',
-    },
+    {'title': 'เดินเล่น', 'date': '24 ต.ค. 2026', 'detail': 'เดินในสวน'},
     {'title': 'อ่านหนังสือ', 'date': '23 ต.ค. 2026', 'detail': 'อ่าน 20 นาที'},
     {'title': 'ออกกำลัง', 'date': '22 ต.ค. 2026', 'detail': 'ยืดกล้ามเนื้อ'},
   ];
@@ -28,9 +26,10 @@ class ActivityListPage extends StatelessWidget {
                     Navigator.push<void>(
                       context,
                       MaterialPageRoute<void>(
-                        builder: (context) => Scaffold(
-                          appBar: AppBar(title: Text(item['title']!)),
-                          body: Center(child: Text(item['detail']!)),
+                        builder: (context) => ActivityDetailPage(
+                          title: item['title']!,
+                          date: item['date']!,
+                          detail: item['detail']!,
                         ),
                       ),
                     );

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import 'screens/activity_list_page.dart';
 
 void main() {
@@ -13,7 +14,6 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       title: 'Activity Weather',
       home: const ActivityListPage(),
-
     );
   }
 }
