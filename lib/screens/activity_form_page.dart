@@ -28,11 +28,26 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
     super.dispose();
   }
 
+  static const _thaiMonths = <String>[
+    'ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.',
+    'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.',
+  ];
+
+  String _todayLabel() {
+    final now = DateTime.now();
+    return '${now.day} ${_thaiMonths[now.month - 1]} ${now.year}';
+  }
+
   void _submitDraft() {
     if (!_formKey.currentState!.validate()) return; // ตรวจทุกช่องพร้อมกัน
 
-    ScaffoldMessenger.of(context)
-        .showSnackBar(const SnackBar(content: Text('บันทึกฉบับร่างแล้ว')));
+    final note = _noteController.text.trim();
+
+    Navigator.pop(context, <String, String>{
+      'title': _titleController.text.trim(),
+      'date': _todayLabel(),
+      'detail': note.isEmpty ? _category! : '$_category · $note',
+    });
   }
 
   @override
