@@ -1,19 +1,21 @@
 import 'package:flutter/material.dart';
-
 import 'screens/activity_list_page.dart';
+import 'state/activity_store.dart';
 
 void main() {
-  runApp(const MyApp());
+  runApp(MyApp(store: ActivityStore()));
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  const MyApp({super.key, required this.store});
+
+  final ActivityStore store;
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Activity Weather',
-      home: const ActivityListPage(),
+      home: ActivityListPage(store: store),
     );
   }
 }

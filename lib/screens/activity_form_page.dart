@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
 
+import '../models/activity.dart';
+
 class ActivityFormPage extends StatefulWidget {
-  const ActivityFormPage({super.key});
+  const ActivityFormPage({super.key, this.initial});
+
+  /// null = เพิ่มรายการใหม่, มีค่า = แก้ไขรายการเดิม
+  final Activity? initial;
 
   @override
   State<ActivityFormPage> createState() => _ActivityFormPageState();
@@ -22,6 +27,26 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
   String? _category;
 
   @override
+  void initState() {
+    super.initState();
+
+    final initial = widget.initial;
+    if (initial == null) return;
+
+    _titleController.text = initial.title;
+
+    final parts = initial.detail.split(' · ');
+    if (_categories.contains(parts.first)) {
+      _category = parts.first;
+      _noteController.text = parts.length > 1
+          ? parts.sublist(1).join(' · ')
+          : '';
+    } else {
+      _noteController.text = initial.detail;
+    }
+  }
+
+  @override
   void dispose() {
     _titleController.dispose();
     _noteController.dispose();
@@ -29,8 +54,18 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
   }
 
   static const _thaiMonths = <String>[
-    'ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.',
-    'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.',
+    'ม.ค.',
+    'ก.พ.',
+    'มี.ค.',
+    'เม.ย.',
+    'พ.ค.',
+    'มิ.ย.',
+    'ก.ค.',
+    'ส.ค.',
+    'ก.ย.',
+    'ต.ค.',
+    'พ.ย.',
+    'ธ.ค.',
   ];
 
   String _todayLabel() {
@@ -45,15 +80,17 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
 
     Navigator.pop(context, <String, String>{
       'title': _titleController.text.trim(),
-      'date': _todayLabel(),
+      'date': widget.initial?.date ?? _todayLabel(),
       'detail': note.isEmpty ? _category! : '$_category · $note',
     });
   }
 
   @override
   Widget build(BuildContext context) {
+    final isEditing = widget.initial != null;
+
     return Scaffold(
-      appBar: AppBar(title: const Text('เพิ่มกิจกรรม')),
+      appBar: AppBar(title: Text(isEditing ? 'แก้ไขกิจกรรม' : 'เพิ่มกิจกรรม')),
       body: Form(
         key: _formKey,
         child: ListView(
@@ -113,7 +150,7 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
             const SizedBox(height: 24),
             FilledButton(
               onPressed: _submitDraft,
-              child: const Text('บันทึกฉบับร่าง'),
+              child: Text(isEditing ? 'บันทึก' : 'บันทึกฉบับร่าง'),
             ),
           ],
         ),
