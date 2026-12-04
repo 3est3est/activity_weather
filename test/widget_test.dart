@@ -18,7 +18,26 @@ Future<void> _addActivity(
   await tester.tap(find.text(category).last);
   await tester.pumpAndSettle();
 
-  await tester.tap(find.text('บันทึกฉบับร่าง'));
+  await _tapSave(tester, 'บันทึกฉบับร่าง');
+}
+
+/// กดปุ่มบันทึกแล้วรอผลจำลอง 1 วินาที พร้อมช่วงโชว์สถานะสำเร็จอีก 1 วินาที
+Future<void> _tapSave(WidgetTester tester, String label) async {
+  await tester.tap(find.text(label));
+  await tester.pump();
+  await tester.pump(const Duration(seconds: 1));
+  await tester.pump(const Duration(seconds: 1));
+  await tester.pumpAndSettle();
+}
+
+/// เปิดฟอร์มเพิ่มกิจกรรมและเติมข้อมูลให้พร้อมบันทึก
+Future<void> _openFilledForm(WidgetTester tester) async {
+  await tester.tap(find.text('เพิ่มกิจกรรม'));
+  await tester.pumpAndSettle();
+  await tester.enterText(find.byType(TextFormField).first, 'ทดสอบ');
+  await tester.tap(find.byType(DropdownButtonFormField<String>));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('เดินเล่น').last);
   await tester.pumpAndSettle();
 }
 
@@ -44,8 +63,7 @@ void main() {
     await tester.tap(find.text('แก้ไข'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextFormField).first, 'เดินเล่นในสวน');
-    await tester.tap(find.text('บันทึก'));
-    await tester.pumpAndSettle();
+    await _tapSave(tester, 'บันทึก');
 
     expect(find.text('เดินเล่นในสวน'), findsOneWidget);
     expect(find.text('อ่านหนังสือ'), findsOneWidget);
@@ -58,6 +76,95 @@ void main() {
 
     expect(find.text('อ่านหนังสือ'), findsNothing);
     expect(find.text('เดินเล่นในสวน'), findsOneWidget);
+  });
+
+  testWidgets('กดบันทึกแล้วรอ สำเร็จ และกลับหน้ารายการ', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(MyApp(store: ActivityStore()));
+    await _openFilledForm(tester);
+
+    await tester.tap(find.text('บันทึกฉบับร่าง'));
+    await tester.pump();
+
+    expect(find.text('กำลังรอผล...'), findsOneWidget);
+    expect(
+      tester
+          .widget<FilledButton>(
+            find.widgetWithText(FilledButton, 'บันทึกฉบับร่าง'),
+          )
+          .onPressed,
+      isNull,
+    );
+
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump();
+
+    expect(find.text('บันทึกสำเร็จ'), findsOneWidget);
+    expect(find.text('กำลังรอผล...'), findsNothing);
+    expect(
+      tester
+          .widget<FilledButton>(
+            find.widgetWithText(FilledButton, 'บันทึกฉบับร่าง'),
+          )
+          .onPressed,
+      isNotNull,
+    );
+
+    // หน่วงให้เห็นสถานะสำเร็จก่อน แล้วค่อยกลับหน้ารายการ
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+
+    expect(find.text('ทดสอบ'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 5)); // ปล่อย snackbar หมดอายุ
+  });
+
+  testWidgets('กดบันทึกแล้วไม่สำเร็จ ค้างที่ฟอร์มและกดซ้ำได้', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(MyApp(store: ActivityStore()));
+    await _openFilledForm(tester);
+
+    await tester.tap(find.text('จำลองให้บันทึกไม่สำเร็จ'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('บันทึกฉบับร่าง'));
+    await tester.pump();
+    expect(find.text('กำลังรอผล...'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+
+    expect(find.text('บันทึกไม่สำเร็จ'), findsOneWidget);
+    expect(find.text('กำลังรอผล...'), findsNothing);
+    expect(
+      tester
+          .widget<FilledButton>(
+            find.widgetWithText(FilledButton, 'บันทึกฉบับร่าง'),
+          )
+          .onPressed,
+      isNotNull,
+    );
+
+    await tester.pump(const Duration(seconds: 5)); // ปล่อย snackbar หมดอายุ
+  });
+
+  testWidgets('กดซ้ำระหว่างรอไม่ทำงานซ้ำ', (WidgetTester tester) async {
+    await tester.pumpWidget(MyApp(store: ActivityStore()));
+    await _openFilledForm(tester);
+
+    await tester.tap(find.text('บันทึกฉบับร่าง'));
+    await tester.pump();
+    await tester.tap(find.text('บันทึกฉบับร่าง'), warnIfMissed: false);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ListTile), findsOneWidget);
+    expect(find.text('ทดสอบ'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 5)); // ปล่อย snackbar หมดอายุ
   });
 
   test('เพิ่ม แก้ และลบด้วย id', () {

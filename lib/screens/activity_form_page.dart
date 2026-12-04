@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/activity.dart';
+import '../state/activity_store.dart';
 
 class ActivityFormPage extends StatefulWidget {
   const ActivityFormPage({super.key, this.initial});
@@ -25,6 +26,9 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
   final _noteController = TextEditingController();
 
   String? _category;
+  bool _saving = false;
+  bool _leaving = false;
+  bool _mockFail = false;
 
   @override
   void initState() {
@@ -73,16 +77,66 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
     return '${now.day} ${_thaiMonths[now.month - 1]} ${now.year}';
   }
 
-  void _submitDraft() {
-    if (!_formKey.currentState!.validate()) return; // ตรวจทุกช่องพร้อมกัน
+  Future<void> _submitDraft() async {
+    if (_saving || _leaving) return; 
+    if (!_formKey.currentState!.validate()) return; 
 
     final note = _noteController.text.trim();
-
-    Navigator.pop(context, <String, String>{
+    final result = <String, String>{
       'title': _titleController.text.trim(),
       'date': widget.initial?.date ?? _todayLabel(),
       'detail': note.isEmpty ? _category! : '$_category · $note',
-    });
+    };
+ 
+    setState(() => _saving = true);
+
+    try {
+      await fakeSubmit(fail: _mockFail);
+      if (!mounted) return;
+
+      setState(() => _saving = false);
+      _showResult(success: true);
+
+      _leaving = true;
+      await Future.delayed(const Duration(seconds: 1));
+      if (!mounted) return;
+      Navigator.pop(context, result);
+    } catch (_) {
+      if (!mounted) return;
+      _showResult(success: false);
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  void _showResult({required bool success}) {
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(
+      SnackBar(
+        behavior: SnackBarBehavior.floating,
+        margin: const EdgeInsets.all(16),
+        backgroundColor: success
+            ? const Color(0xFF2E7D32)
+            : const Color(0xFFC62828),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        content: Row(
+          children: [
+            Icon(
+              success ? Icons.check_circle : Icons.error,
+              color: Colors.white,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                success ? 'บันทึกสำเร็จ' : 'บันทึกไม่สำเร็จ',
+                style: const TextStyle(color: Colors.white),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   @override
@@ -148,8 +202,20 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
               },
             ),
             const SizedBox(height: 24),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('จำลองให้บันทึกไม่สำเร็จ'),
+              value: _mockFail,
+              onChanged: _saving
+                  ? null 
+                  : (value) => setState(() => _mockFail = value),
+            ),
+            if (_saving) ...[
+              const Text('กำลังรอผล...'),
+              const SizedBox(height: 8),
+            ],
             FilledButton(
-              onPressed: _submitDraft,
+              onPressed: _saving ? null : _submitDraft,
               child: Text(isEditing ? 'บันทึก' : 'บันทึกฉบับร่าง'),
             ),
           ],

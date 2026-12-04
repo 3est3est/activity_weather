@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import 'screens/activity_list_page.dart';
 import 'state/activity_store.dart';
 
