@@ -3,7 +3,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../data/profile_repository.dart';
 import '../models/activity.dart';
-import '../rls_probe_page.dart'; // TEMP ACT 4
 import '../state/activity_store.dart';
 import '../widgets/result_snack_bar.dart';
 import 'activity_detail_page.dart';
@@ -94,14 +93,6 @@ class _ActivityListPageState extends State<ActivityListPage> {
       appBar: AppBar(
         title: const Text('กิจกรรม'),
         actions: [
-          // TEMP ACT 4
-          IconButton(
-            tooltip: 'ทดสอบ RLS',
-            icon: const Icon(Icons.bug_report_rounded),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const RlsProbePage()),
-            ),
-          ),
           IconButton.filledTonal(
             tooltip: 'โปรไฟล์',
             icon: const Icon(Icons.person_rounded),
