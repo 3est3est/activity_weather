@@ -30,6 +30,13 @@ class ActivityStore extends ChangeNotifier {
     _items.removeAt(index);
     notifyListeners();
   }
+
+  void clear() {
+    if (_items.isEmpty) return;
+
+    _items.clear();
+    notifyListeners();
+  }
 }
 
 /// จำลองการบันทึก: รอ 1 วินาที แล้วคืนผล

@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:activity_weather/main.dart';
+import 'package:activity_weather/screens/activity_list_page.dart';
 import 'package:activity_weather/state/activity_store.dart';
+
+Widget _app(ActivityStore store) => MaterialApp(
+  home: ActivityListPage(store: store, onSignOut: () async {}),
+);
 
 Future<void> _addActivity(
   WidgetTester tester,
@@ -43,13 +47,13 @@ Future<void> _openFilledForm(WidgetTester tester) async {
 
 void main() {
   testWidgets('เปิดแอปแล้วยังไม่มีรายการ', (WidgetTester tester) async {
-    await tester.pumpWidget(MyApp(store: ActivityStore()));
+    await tester.pumpWidget(_app(ActivityStore()));
 
     expect(find.text('ยังไม่มีรายการ'), findsOneWidget);
   });
 
   testWidgets('เพิ่ม แก้ และลบจากหน้ารายการ', (WidgetTester tester) async {
-    await tester.pumpWidget(MyApp(store: ActivityStore()));
+    await tester.pumpWidget(_app(ActivityStore()));
 
     await _addActivity(tester, 'เดินเล่น', 'เดินเล่น');
     await _addActivity(tester, 'อ่านหนังสือ', 'อ่านหนังสือ');
@@ -58,9 +62,7 @@ void main() {
     expect(find.text('อ่านหนังสือ'), findsOneWidget);
 
     // แก้ไขแถวแรกผ่านฟอร์ม
-    await tester.tap(find.byType(PopupMenuButton<String>).first);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('แก้ไข'));
+    await tester.tap(find.byTooltip('แก้ไข').first);
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextFormField).first, 'เดินเล่นในสวน');
     await _tapSave(tester, 'บันทึก');
@@ -69,9 +71,7 @@ void main() {
     expect(find.text('อ่านหนังสือ'), findsOneWidget);
 
     // ลบแถวที่สอง
-    await tester.tap(find.byType(PopupMenuButton<String>).last);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('ลบ'));
+    await tester.tap(find.byTooltip('ลบ').last);
     await tester.pumpAndSettle();
 
     expect(find.text('อ่านหนังสือ'), findsNothing);
@@ -81,7 +81,7 @@ void main() {
   testWidgets('กดบันทึกแล้วรอ สำเร็จ และกลับหน้ารายการ', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(MyApp(store: ActivityStore()));
+    await tester.pumpWidget(_app(ActivityStore()));
     await _openFilledForm(tester);
 
     await tester.tap(find.text('บันทึกฉบับร่าง'));
@@ -123,7 +123,7 @@ void main() {
   testWidgets('กดบันทึกแล้วไม่สำเร็จ ค้างที่ฟอร์มและกดซ้ำได้', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(MyApp(store: ActivityStore()));
+    await tester.pumpWidget(_app(ActivityStore()));
     await _openFilledForm(tester);
 
     await tester.tap(find.text('จำลองให้บันทึกไม่สำเร็จ'));
@@ -151,7 +151,7 @@ void main() {
   });
 
   testWidgets('กดซ้ำระหว่างรอไม่ทำงานซ้ำ', (WidgetTester tester) async {
-    await tester.pumpWidget(MyApp(store: ActivityStore()));
+    await tester.pumpWidget(_app(ActivityStore()));
     await _openFilledForm(tester);
 
     await tester.tap(find.text('บันทึกฉบับร่าง'));
@@ -182,5 +182,35 @@ void main() {
     store.removeById(store.items.last.id);
     expect(store.items.length, 1);
     expect(store.items.single.title, 'เดินเล่นในสวน');
+  });
+
+  test('clear ลบรายการทั้งหมด', () {
+    final store = ActivityStore();
+
+    store.add('เดินเล่น', '21 ต.ค. 2026', 'เดินในสวน');
+    store.add('อ่านหนังสือ', '23 ต.ค. 2026', 'อ่าน 20 นาที');
+    store.clear();
+
+    expect(store.items, isEmpty);
+  });
+
+  testWidgets('กดออกจากระบบแล้วเรียก callback ที่ส่งมา', (
+    WidgetTester tester,
+  ) async {
+    var signedOut = false;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ActivityListPage(
+          store: ActivityStore(),
+          onSignOut: () async => signedOut = true,
+        ),
+      ),
+    );
+
+    await tester.tap(find.byTooltip('ออกจากระบบ'));
+    await tester.pumpAndSettle();
+
+    expect(signedOut, isTrue);
   });
 }

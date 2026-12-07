@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/activity.dart';
 import '../state/activity_store.dart';
+import '../widgets/result_snack_bar.dart';
 
 class ActivityFormPage extends StatefulWidget {
   const ActivityFormPage({super.key, this.initial});
@@ -78,8 +79,8 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
   }
 
   Future<void> _submitDraft() async {
-    if (_saving || _leaving) return; 
-    if (!_formKey.currentState!.validate()) return; 
+    if (_saving || _leaving) return;
+    if (!_formKey.currentState!.validate()) return;
 
     final note = _noteController.text.trim();
     final result = <String, String>{
@@ -87,7 +88,7 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
       'date': widget.initial?.date ?? _todayLabel(),
       'detail': note.isEmpty ? _category! : '$_category · $note',
     };
- 
+
     setState(() => _saving = true);
 
     try {
@@ -110,37 +111,17 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
   }
 
   void _showResult({required bool success}) {
-    final messenger = ScaffoldMessenger.of(context);
-    messenger.hideCurrentSnackBar();
-    messenger.showSnackBar(
-      SnackBar(
-        behavior: SnackBarBehavior.floating,
-        margin: const EdgeInsets.all(16),
-        backgroundColor: success
-            ? const Color(0xFF2E7D32)
-            : const Color(0xFFC62828),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        content: Row(
-          children: [
-            Icon(
-              success ? Icons.check_circle : Icons.error,
-              color: Colors.white,
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                success ? 'บันทึกสำเร็จ' : 'บันทึกไม่สำเร็จ',
-                style: const TextStyle(color: Colors.white),
-              ),
-            ),
-          ],
-        ),
-      ),
+    showResultSnackBar(
+      context,
+      success: success,
+      title: success ? 'บันทึกสำเร็จ' : 'บันทึกไม่สำเร็จ',
+      subtitle: success ? 'รายการถูกบันทึกแล้ว' : 'ลองอีกครั้งได้เลย',
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final isEditing = widget.initial != null;
 
     return Scaffold(
@@ -148,7 +129,7 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
       body: Form(
         key: _formKey,
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
           children: [
             TextFormField(
               controller: _titleController,
@@ -156,7 +137,6 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
               decoration: const InputDecoration(
                 labelText: 'ชื่อกิจกรรม',
                 hintText: 'เช่น เดินเล่น',
-                border: OutlineInputBorder(),
               ),
               validator: (value) {
                 final title = (value ?? '').trim();
@@ -168,10 +148,7 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
             const SizedBox(height: 16),
             DropdownButtonFormField<String>(
               initialValue: _category,
-              decoration: const InputDecoration(
-                labelText: 'หมวดหมู่',
-                border: OutlineInputBorder(),
-              ),
+              decoration: const InputDecoration(labelText: 'หมวดหมู่'),
               items: _categories
                   .map(
                     (category) => DropdownMenuItem<String>(
@@ -190,7 +167,6 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
               decoration: const InputDecoration(
                 labelText: 'หมายเหตุ (ไม่บังคับ)',
                 hintText: 'เช่น วิ่ง 30 นาที',
-                border: OutlineInputBorder(),
                 alignLabelWithHint: true,
               ),
               validator: (value) {
@@ -202,18 +178,38 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
               },
             ),
             const SizedBox(height: 24),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('จำลองให้บันทึกไม่สำเร็จ'),
-              value: _mockFail,
-              onChanged: _saving
-                  ? null 
-                  : (value) => setState(() => _mockFail = value),
+            Card(
+              color: theme.colorScheme.surfaceContainerLow,
+              child: SwitchListTile(
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 6,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(24),
+                ),
+                title: const Text('จำลองให้บันทึกไม่สำเร็จ'),
+                value: _mockFail,
+                onChanged: _saving
+                    ? null
+                    : (value) => setState(() => _mockFail = value),
+              ),
             ),
             if (_saving) ...[
-              const Text('กำลังรอผล...'),
-              const SizedBox(height: 8),
+              const SizedBox(height: 20),
+              Row(
+                children: [
+                  const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2.5),
+                  ),
+                  const SizedBox(width: 12),
+                  Text('กำลังรอผล...', style: theme.textTheme.bodyMedium),
+                ],
+              ),
             ],
+            const SizedBox(height: 24),
             FilledButton(
               onPressed: _saving ? null : _submitDraft,
               child: Text(isEditing ? 'บันทึก' : 'บันทึกฉบับร่าง'),

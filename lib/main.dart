@@ -1,9 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
-import 'screens/activity_list_page.dart';
+import 'screens/auth_gate.dart';
 import 'state/activity_store.dart';
+import 'theme/app_theme.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  const url = String.fromEnvironment('SUPABASE_URL');
+  const key = String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY');
+  await Supabase.initialize(url: url, publishableKey: key);
   runApp(MyApp(store: ActivityStore()));
 }
 
@@ -16,7 +22,8 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Activity Weather',
-      home: ActivityListPage(store: store),
+      theme: buildAppTheme(),
+      home: AuthGate(store: store),
     );
   }
 }
