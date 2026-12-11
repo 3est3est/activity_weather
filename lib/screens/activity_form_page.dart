@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/activity.dart';
 import '../state/activity_store.dart';
+import '../utils/thai_date.dart';
 import '../widgets/result_snack_bar.dart';
 
 class ActivityFormPage extends StatefulWidget {
@@ -58,25 +59,7 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
     super.dispose();
   }
 
-  static const _thaiMonths = <String>[
-    'ม.ค.',
-    'ก.พ.',
-    'มี.ค.',
-    'เม.ย.',
-    'พ.ค.',
-    'มิ.ย.',
-    'ก.ค.',
-    'ส.ค.',
-    'ก.ย.',
-    'ต.ค.',
-    'พ.ย.',
-    'ธ.ค.',
-  ];
-
-  String _todayLabel() {
-    final now = DateTime.now();
-    return '${now.day} ${_thaiMonths[now.month - 1]} ${now.year}';
-  }
+  static String _todayLabel() => thaiDateLabel(DateTime.now());
 
   Future<void> _submitDraft() async {
     if (_saving || _leaving) return;

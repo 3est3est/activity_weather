@@ -36,7 +36,21 @@ class _ActivityListPageState extends State<ActivityListPage> {
 
     if (result == null) return; // กด Back ก่อนบันทึก → ไม่ต้องเพิ่ม
 
-    widget.store.add(result['title']!, result['date']!, result['detail']!);
+    try {
+      await widget.store.add(
+        result['title']!,
+        result['date']!,
+        result['detail']!,
+      );
+    } catch (_) {
+      if (!mounted) return;
+      showResultSnackBar(
+        context,
+        success: false,
+        title: 'บันทึกไม่สำเร็จ',
+        subtitle: 'ลองใหม่อีกครั้ง',
+      );
+    }
   }
 
   Future<void> _editActivity(Activity activity) async {
@@ -49,16 +63,36 @@ class _ActivityListPageState extends State<ActivityListPage> {
 
     if (result == null) return;
 
-    widget.store.updateById(
-      activity.id,
-      result['title']!,
-      result['date']!,
-      result['detail']!,
-    );
+    try {
+      await widget.store.updateById(
+        activity.id,
+        result['title']!,
+        result['date']!,
+        result['detail']!,
+      );
+    } catch (_) {
+      if (!mounted) return;
+      showResultSnackBar(
+        context,
+        success: false,
+        title: 'บันทึกไม่สำเร็จ',
+        subtitle: 'ลองใหม่อีกครั้ง',
+      );
+    }
   }
 
-  void _deleteActivity(Activity activity) {
-    widget.store.removeById(activity.id);
+  Future<void> _deleteActivity(Activity activity) async {
+    try {
+      await widget.store.removeById(activity.id);
+    } catch (_) {
+      if (!mounted) return;
+      showResultSnackBar(
+        context,
+        success: false,
+        title: 'ลบไม่สำเร็จ',
+        subtitle: 'ลองใหม่อีกครั้ง',
+      );
+    }
   }
 
   void _openProfile() {
