@@ -48,7 +48,7 @@ class _AuthGateState extends State<AuthGate> {
       if (state.event == AuthChangeEvent.signedIn &&
           !wasSignedIn &&
           isSignedIn) {
-        _showAuthMessage('เข้าสู่ระบบสำเร็จ');
+        _announceSignIn(_user);
       } else if (state.event == AuthChangeEvent.signedOut) {
         _showAuthMessage('ออกจากระบบแล้ว');
       }
@@ -81,13 +81,31 @@ class _AuthGateState extends State<AuthGate> {
     await store.load();
   }
 
+  /// อ่านชื่อที่แสดงของบัญชีที่เพิ่งเข้าสู่ระบบ แล้วค่อยแจ้งผล
+  Future<void> _announceSignIn(User? user) async {
+    String? name;
+    try {
+      final profile = await _profileRepository.readProfile();
+      name = profile?['display_name'] as String?;
+    } catch (_) {
+      // อ่านโปรไฟล์ไม่ได้ก็ใช้ชื่อสำรอง
+    }
+
+    if (!mounted || _user?.id != user?.id) return;
+
+    final displayName = (name == null || name.trim().isEmpty)
+        ? 'บัญชีของฉัน'
+        : name.trim();
+    _showAuthMessage('เข้าสู่ระบบสำเร็จ · $displayName');
+  }
+
   /// แสดงข้อความสั้น ๆ ให้เห็นชัดว่ากำลังอยู่สถานะไหน เหมาะกับตอนแคปหลักฐาน
   void _showAuthMessage(String message) {
     showResultSnackBar(
       context,
       success: true,
       title: message,
-      duration: const Duration(seconds: 6),
+      duration: const Duration(seconds: 3),
     );
   }
 
