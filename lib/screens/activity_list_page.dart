@@ -7,6 +7,7 @@ import '../state/activity_store.dart';
 import '../widgets/result_snack_bar.dart';
 import 'activity_detail_page.dart';
 import 'activity_form_page.dart';
+import 'city_catalog_page.dart';
 import 'profile_page.dart';
 
 class ActivityListPage extends StatefulWidget {
@@ -107,6 +108,13 @@ class _ActivityListPageState extends State<ActivityListPage> {
     );
   }
 
+  void _openCityCatalog() {
+    Navigator.push<void>(
+      context,
+      MaterialPageRoute<void>(builder: (context) => const CityCatalogPage()),
+    );
+  }
+
   Future<void> _signOut() async {
     try {
       await widget.onSignOut();
@@ -127,6 +135,12 @@ class _ActivityListPageState extends State<ActivityListPage> {
       appBar: AppBar(
         title: const Text('กิจกรรม'),
         actions: [
+          IconButton.filledTonal(
+            tooltip: 'แคตตาล็อกเมือง',
+            icon: const Icon(Icons.location_city_rounded),
+            onPressed: _openCityCatalog,
+          ),
+          const SizedBox(width: 4),
           IconButton.filledTonal(
             tooltip: 'โปรไฟล์',
             icon: const Icon(Icons.person_rounded),
