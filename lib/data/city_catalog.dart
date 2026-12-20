@@ -4,7 +4,7 @@ class City {
     required this.latitude,
     required this.longitude,
     required this.sourceUrl,
-    required this.referenceUrl,
+    this.referenceUrl = '',
   });
 
   final String name;

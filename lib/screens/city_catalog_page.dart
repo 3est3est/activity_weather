@@ -59,13 +59,15 @@ class _CityCard extends StatelessWidget {
                 color: scheme.onSurfaceVariant,
               ),
             ),
-            const SizedBox(height: 2),
-            Text(
-              'แหล่งเทียบ: ${city.referenceUrl}',
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: scheme.onSurfaceVariant,
+            if (city.referenceUrl.isNotEmpty) ...[
+              const SizedBox(height: 2),
+              Text(
+                'แหล่งเทียบ: ${city.referenceUrl}',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
               ),
-            ),
+            ],
             const SizedBox(height: 10),
             Row(
               children: [
