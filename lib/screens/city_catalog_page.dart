@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../data/city_catalog.dart';
+import '../theme/app_theme.dart';
 
 class CityCatalogPage extends StatelessWidget {
   const CityCatalogPage({super.key});
@@ -38,7 +39,7 @@ class _CityCard extends StatelessWidget {
 
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(18),
+        padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -74,7 +75,7 @@ class _CityCard extends StatelessWidget {
                 Icon(
                   inRange ? Icons.check_circle_rounded : Icons.error_rounded,
                   size: 18,
-                  color: inRange ? scheme.primary : scheme.error,
+                  color: inRange ? successColor : scheme.error,
                 ),
                 const SizedBox(width: 6),
                 Expanded(
@@ -83,7 +84,7 @@ class _CityCard extends StatelessWidget {
                         ? 'พิกัดอยู่ในช่วงที่ถูกต้อง'
                         : 'พิกัดอยู่นอกช่วงที่ถูกต้อง',
                     style: theme.textTheme.bodySmall?.copyWith(
-                      color: inRange ? scheme.primary : scheme.error,
+                      color: inRange ? successColor : scheme.error,
                     ),
                   ),
                 ),

@@ -222,7 +222,7 @@ class _ProfilePageState extends State<ProfilePage> {
                 height: 64,
                 decoration: BoxDecoration(
                   color: scheme.primaryContainer,
-                  borderRadius: BorderRadius.circular(22),
+                  borderRadius: BorderRadius.circular(24),
                 ),
                 child: Icon(
                   Icons.person_rounded,
@@ -242,7 +242,6 @@ class _ProfilePageState extends State<ProfilePage> {
           const SizedBox(height: 24),
           if (!_hasProfile) ...[
             Card(
-              color: scheme.surfaceContainerLow,
               child: Padding(
                 padding: const EdgeInsets.all(18),
                 child: Row(

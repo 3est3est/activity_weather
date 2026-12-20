@@ -24,10 +24,7 @@ class ActivityDetailPage extends StatelessWidget {
         children: [
           Text(
             title,
-            style: theme.textTheme.headlineMedium?.copyWith(
-              fontWeight: FontWeight.w800,
-              height: 1.3,
-            ),
+            style: theme.textTheme.headlineMedium?.copyWith(height: 1.25),
           ),
           const SizedBox(height: 16),
           Align(

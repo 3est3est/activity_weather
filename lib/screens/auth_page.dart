@@ -118,7 +118,7 @@ class _AuthPageState extends State<AuthPage> {
                   Text(
                     'Activity Weather',
                     textAlign: TextAlign.center,
-                    style: theme.textTheme.displaySmall?.copyWith(height: 1.15),
+                    style: theme.textTheme.displaySmall,
                   ),
                   const SizedBox(height: 10),
                   Text(
@@ -167,10 +167,10 @@ class _AuthPageState extends State<AuthPage> {
                   if (_error != null) ...[
                     const SizedBox(height: 16),
                     Container(
-                      padding: const EdgeInsets.all(14),
+                      padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
                         color: scheme.errorContainer,
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(20),
                       ),
                       child: Row(
                         children: [

@@ -1,29 +1,31 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// สีตั้งต้นของธีม เป็นเขียวมิ้นต์
-const _seedMint = Color(0xFF0E9F6E);
+/// สีม่วงตั้งต้นแบบ Material 3 baseline
+const _seedPurple = Color(0xFF6750A4);
 
-/// ธีมนี้เป็นโหมดสว่างอย่างเดียว พื้นหลังขาว ไม่ตามโหมดของเครื่อง
+/// สีสถานะสำเร็จ เพราะ ColorScheme มาตรฐานไม่มี role success
+const successColor = Color(0xFF146C43);
+const successContainerColor = Color(0xFFD7F3E3);
+const onSuccessContainerColor = Color(0xFF00391F);
+
+/// ธีมม่วงแบบ Material 3 โหมดสว่างอย่างเดียว พื้นผิวเป็น tonal surface ของธีม
 ThemeData buildAppTheme() {
-  final scheme = ColorScheme.fromSeed(
-    seedColor: _seedMint,
-    dynamicSchemeVariant: DynamicSchemeVariant.vibrant,
-  ).copyWith(surface: Colors.white);
-
+  final scheme = ColorScheme.fromSeed(seedColor: _seedPurple);
   final base = ThemeData(useMaterial3: true, colorScheme: scheme);
   final textTheme = base.textTheme.copyWith(
     displaySmall: base.textTheme.displaySmall?.copyWith(
-      fontWeight: FontWeight.w800,
+      fontWeight: FontWeight.w700,
+      height: 1.2,
     ),
     headlineMedium: base.textTheme.headlineMedium?.copyWith(
-      fontWeight: FontWeight.w800,
+      fontWeight: FontWeight.w700,
     ),
     headlineSmall: base.textTheme.headlineSmall?.copyWith(
-      fontWeight: FontWeight.w700,
+      fontWeight: FontWeight.w600,
     ),
     titleLarge: base.textTheme.titleLarge?.copyWith(
-      fontWeight: FontWeight.w700,
+      fontWeight: FontWeight.w600,
     ),
     titleMedium: base.textTheme.titleMedium?.copyWith(
       fontWeight: FontWeight.w600,
@@ -44,10 +46,7 @@ ThemeData buildAppTheme() {
       elevation: 0,
       scrolledUnderElevation: 2,
       centerTitle: false,
-      titleTextStyle: textTheme.titleLarge?.copyWith(
-        color: scheme.onSurface,
-        fontWeight: FontWeight.w700,
-      ),
+      titleTextStyle: textTheme.titleLarge?.copyWith(color: scheme.onSurface),
     ),
     inputDecorationTheme: InputDecorationThemeData(
       filled: true,
@@ -81,7 +80,7 @@ ThemeData buildAppTheme() {
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        minimumSize: const Size.fromHeight(54),
+        minimumSize: const Size.fromHeight(56),
         shape: const StadiumBorder(),
         textStyle: textTheme.labelLarge?.copyWith(fontSize: 16),
         elevation: 0,
@@ -89,7 +88,7 @@ ThemeData buildAppTheme() {
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
-        minimumSize: const Size.fromHeight(54),
+        minimumSize: const Size.fromHeight(56),
         shape: const StadiumBorder(),
         side: BorderSide(color: scheme.outline),
         textStyle: textTheme.labelLarge?.copyWith(fontSize: 16),
@@ -118,10 +117,7 @@ ThemeData buildAppTheme() {
       color: scheme.surfaceContainerLow,
       elevation: 0,
       margin: EdgeInsets.zero,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(24),
-        side: BorderSide(color: scheme.outlineVariant.withValues(alpha: 0.6)),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
     ),
     listTileTheme: ListTileThemeData(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
@@ -134,7 +130,7 @@ ThemeData buildAppTheme() {
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
       insetPadding: const EdgeInsets.all(16),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       elevation: 4,
     ),
     progressIndicatorTheme: ProgressIndicatorThemeData(color: scheme.primary),

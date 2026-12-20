@@ -162,14 +162,10 @@ class _ActivityFormPageState extends State<ActivityFormPage> {
             ),
             const SizedBox(height: 24),
             Card(
-              color: theme.colorScheme.surfaceContainerLow,
               child: SwitchListTile(
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: 20,
                   vertical: 6,
-                ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(24),
                 ),
                 title: const Text('จำลองให้บันทึกไม่สำเร็จ'),
                 value: _mockFail,

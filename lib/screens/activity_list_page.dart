@@ -242,7 +242,7 @@ class _EmptyState extends StatelessWidget {
               height: 96,
               decoration: BoxDecoration(
                 color: scheme.primaryContainer,
-                shape: BoxShape.circle,
+                borderRadius: BorderRadius.circular(32),
               ),
               child: Icon(
                 Icons.event_note_rounded,
@@ -254,9 +254,7 @@ class _EmptyState extends StatelessWidget {
             Text(
               'ยังไม่มีรายการ',
               textAlign: TextAlign.center,
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
+              style: theme.textTheme.titleLarge,
             ),
             const SizedBox(height: 8),
             Text(

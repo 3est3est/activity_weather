@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
-const _successGreen = Color(0xFF0B6B45);
-const _errorRed = Color(0xFFB3261E);
+import '../theme/app_theme.dart';
 
-/// แถบแจ้งผลแบบเดียวกันทั้งแอป ใช้สีเขียวเมื่อสำเร็จและแดงเมื่อผิดพลาด
+/// แถบแจ้งผลแบบเดียวกันทั้งแอป ใช้พื้นสีกลับสีของธีม
+/// แล้วแยกสถานะด้วยสีและรูปไอคอน เขียวสำหรับสำเร็จ แดงสำหรับผิดพลาด
 void showResultSnackBar(
   BuildContext context, {
   required bool success,
@@ -12,26 +12,31 @@ void showResultSnackBar(
   Duration duration = const Duration(seconds: 4),
 }) {
   final messenger = ScaffoldMessenger.of(context);
-  const onColor = Colors.white;
+  final theme = Theme.of(context);
+  final scheme = theme.colorScheme;
+  final badgeColor = success ? successContainerColor : scheme.errorContainer;
+  final badgeForeground = success
+      ? onSuccessContainerColor
+      : scheme.onErrorContainer;
 
   messenger
     ..hideCurrentSnackBar()
     ..showSnackBar(
       SnackBar(
         duration: duration,
-        backgroundColor: success ? _successGreen : _errorRed,
+        backgroundColor: scheme.inverseSurface,
         content: Row(
           children: [
             Container(
               width: 36,
               height: 36,
               decoration: BoxDecoration(
-                color: onColor.withValues(alpha: 0.18),
+                color: badgeColor,
                 shape: BoxShape.circle,
               ),
               child: Icon(
                 success ? Icons.check_rounded : Icons.error_outline_rounded,
-                color: onColor,
+                color: badgeForeground,
                 size: 22,
               ),
             ),
@@ -43,19 +48,17 @@ void showResultSnackBar(
                 children: [
                   Text(
                     title,
-                    style: const TextStyle(
-                      color: onColor,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      color: scheme.onInverseSurface,
                       fontWeight: FontWeight.w700,
-                      fontSize: 15,
                     ),
                   ),
                   if (subtitle != null) ...[
                     const SizedBox(height: 2),
                     Text(
                       subtitle,
-                      style: TextStyle(
-                        color: onColor.withValues(alpha: 0.85),
-                        fontSize: 12.5,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: scheme.onInverseSurface.withValues(alpha: 0.8),
                       ),
                     ),
                   ],
