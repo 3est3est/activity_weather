@@ -3,14 +3,14 @@ import 'package:material_ui/material_ui.dart';
 import '../data/city_catalog.dart';
 import '../data/weather_api.dart';
 import '../theme/app_theme.dart';
-import '../widgets/weather_panel.dart';
+import 'weather_page.dart';
 
 const _owmApiKey = String.fromEnvironment('OWM_API_KEY');
 
 class CityCatalogPage extends StatelessWidget {
   const CityCatalogPage({super.key, this.weatherApi, this.apiKey = _owmApiKey});
 
-  /// ใช้ส่ง API จำลองในเทสต์ ค่าปกติเป็น null แล้ว WeatherPanel สร้างเอง
+  /// ใช้ส่ง API จำลองในเทสต์ ค่าปกติเป็น null แล้ว WeatherPage ใช้ API จริง
   final WeatherApi? weatherApi;
   final String apiKey;
 
@@ -109,12 +109,20 @@ class _CityCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 14),
-            WeatherPanel(
-              cityName: city.name,
-              latitude: city.latitude,
-              longitude: city.longitude,
-              apiKey: apiKey,
-              api: weatherApi,
+            FilledButton.icon(
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (context) => WeatherPage(
+                      city: city,
+                      apiKey: apiKey,
+                      weatherApi: weatherApi,
+                    ),
+                  ),
+                );
+              },
+              icon: const Icon(Icons.cloud_outlined),
+              label: const Text('ดูอากาศ'),
             ),
           ],
         ),

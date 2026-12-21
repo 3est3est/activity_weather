@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:activity_weather/data/weather_api.dart';
 import 'package:activity_weather/models/weather_snapshot.dart';
 import 'package:activity_weather/screens/city_catalog_page.dart';
+import 'package:activity_weather/screens/weather_page.dart';
 import 'package:activity_weather/theme/app_theme.dart';
 import 'package:activity_weather/widgets/weather_panel.dart';
 
@@ -324,50 +325,63 @@ void main() {
     expect(requested, isFalse);
   });
 
-  testWidgets('City Catalog ส่งเมืองและพิกัดของการ์ดนั้นเข้า WeatherPanel', (
-    tester,
-  ) async {
-    late Uri captured;
-    final api = WeatherApi(
-      client: MockClient((request) async {
-        captured = request.url;
-        return http.Response(_validBody(), 200);
-      }),
-    );
+  testWidgets(
+    'กดดูอากาศจาก City Catalog แล้วเปิดหน้า WeatherPage ของเมืองนั้น',
+    (tester) async {
+      late Uri captured;
+      final api = WeatherApi(
+        client: MockClient((request) async {
+          captured = request.url;
+          return http.Response(_validBody(), 200);
+        }),
+      );
 
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: buildAppTheme(),
-        home: CityCatalogPage(weatherApi: api, apiKey: 'test-key'),
-      ),
-    );
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildAppTheme(),
+          home: CityCatalogPage(weatherApi: api, apiKey: 'test-key'),
+        ),
+      );
 
-    await tester.scrollUntilVisible(
-      find.text('Nakhon Ratchasima (Korat)'),
-      300,
-      scrollable: find.byType(Scrollable),
-    );
-    await tester.pumpAndSettle();
+      expect(find.byType(WeatherPanel), findsNothing);
+      expect(find.text('ดูอากาศ'), findsWidgets);
 
-    final nakhonButton = find.descendant(
-      of: find.ancestor(
-        of: find.text('Nakhon Ratchasima (Korat)'),
-        matching: find.byType(Card),
-      ),
-      matching: find.text('โหลดข้อมูลอากาศ'),
-    );
-    expect(nakhonButton, findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('Nakhon Ratchasima (Korat)'),
+        300,
+        scrollable: find.byType(Scrollable),
+      );
+      await tester.pumpAndSettle();
 
-    await tester.ensureVisible(nakhonButton);
-    await tester.pumpAndSettle();
-    await tester.tap(nakhonButton);
-    await tester.pumpAndSettle();
+      final openButton = find.descendant(
+        of: find.ancestor(
+          of: find.text('Nakhon Ratchasima (Korat)'),
+          matching: find.byType(Card),
+        ),
+        matching: find.text('ดูอากาศ'),
+      );
+      expect(openButton, findsOneWidget);
 
-    expect(captured.queryParameters['lat'], '14.97066');
-    expect(captured.queryParameters['lon'], '102.10196');
-    expect(
-      find.text('Nakhon Ratchasima (Korat): 29.38 °C · overcast clouds'),
-      findsOneWidget,
-    );
-  });
+      await tester.ensureVisible(openButton);
+      await tester.pumpAndSettle();
+      await tester.tap(openButton);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(WeatherPage), findsOneWidget);
+      expect(find.byType(WeatherPanel), findsOneWidget);
+      expect(find.text('Nakhon Ratchasima (Korat)'), findsOneWidget);
+      expect(find.text('Latitude: 14.97066'), findsOneWidget);
+      expect(find.text('Longitude: 102.10196'), findsOneWidget);
+
+      await tester.tap(find.text('โหลดข้อมูลอากาศ'));
+      await tester.pumpAndSettle();
+
+      expect(captured.queryParameters['lat'], '14.97066');
+      expect(captured.queryParameters['lon'], '102.10196');
+      expect(
+        find.text('Nakhon Ratchasima (Korat): 29.38 °C · overcast clouds'),
+        findsOneWidget,
+      );
+    },
+  );
 }
