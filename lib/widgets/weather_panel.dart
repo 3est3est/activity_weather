@@ -44,6 +44,7 @@ class _WeatherPanelState extends State<WeatherPanel> {
   String? error;
   WeatherSnapshot? result;
   CachedWeather? cachedResult;
+  String? cacheNotice;
   bool saveFailed = false;
   int _requestId = 0;
 
@@ -59,6 +60,7 @@ class _WeatherPanelState extends State<WeatherPanel> {
       error = null;
       result = null;
       cachedResult = null;
+      cacheNotice = null;
       saveFailed = false;
     }
   }
@@ -73,7 +75,7 @@ class _WeatherPanelState extends State<WeatherPanel> {
     return latDiff <= 0.1 && lonDiff <= 0.1;
   }
 
-  Future<void> _loadCached(int requestId) async {
+  Future<void> _loadCached(int requestId, String notice) async {
     CachedWeather? cached;
     final cache = widget.cache;
     if (cache != null) {
@@ -87,8 +89,13 @@ class _WeatherPanelState extends State<WeatherPanel> {
     setState(() {
       if (cached != null && _matchesCity(cached)) {
         cachedResult = cached;
+        cacheNotice = notice;
       } else {
-        error = 'ไม่มีข้อมูลอากาศที่บันทึกไว้สำหรับเมืองนี้';
+        cachedResult = null;
+        cacheNotice = null;
+        error =
+            'ไม่มีข้อมูลที่บันทึกไว้ของ ${widget.cityName} '
+            'จึงไม่สามารถแสดงข้อมูลเมืองนี้ได้';
       }
     });
   }
@@ -101,6 +108,7 @@ class _WeatherPanelState extends State<WeatherPanel> {
       error = null;
       result = null;
       cachedResult = null;
+      cacheNotice = null;
       saveFailed = false;
     });
     try {
@@ -131,9 +139,9 @@ class _WeatherPanelState extends State<WeatherPanel> {
         saveFailed = failedToSave;
       });
     } on TimeoutException {
-      await _loadCached(requestId);
+      await _loadCached(requestId, 'หมดเวลารอข้อมูล');
     } on SocketException {
-      await _loadCached(requestId);
+      await _loadCached(requestId, 'เชื่อมต่อไม่ได้');
     } on HttpException catch (e) {
       if (mounted && requestId == _requestId) {
         setState(() => error = 'บริการตอบกลับข้อผิดพลาด: ${e.message}');
@@ -292,36 +300,38 @@ class _WeatherPanelState extends State<WeatherPanel> {
               ],
             ),
             const SizedBox(height: 10),
-            Wrap(
-              spacing: 8,
-              runSpacing: 4,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: scheme.surface,
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                  child: Text(
-                    'ออฟไลน์ · ข้อมูลที่บันทึกไว้',
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                      fontWeight: FontWeight.w700,
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: scheme.surface,
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: Text(
+                'ข้อมูลที่บันทึกไว้ · ดึงข้อมูลล่าสุด '
+                '${thaiDateTimeLabel(cached.fetchedAtUtc)}',
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+            if (cacheNotice != null) ...[
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Icon(Icons.cloud_off_rounded, size: 16, color: scheme.error),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      cacheNotice!,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: scheme.error,
+                      ),
                     ),
                   ),
-                ),
-                Text(
-                  'ดึงข้อมูลเมื่อ ${thaiDateTimeLabel(cached.fetchedAtUtc)}',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: scheme.onSecondaryContainer.withValues(alpha: 0.8),
-                  ),
-                ),
-              ],
-            ),
+                ],
+              ),
+            ],
           ],
         ),
       );

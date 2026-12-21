@@ -268,7 +268,9 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        find.text('ไม่มีข้อมูลอากาศที่บันทึกไว้สำหรับเมืองนี้'),
+        find.text(
+          'ไม่มีข้อมูลที่บันทึกไว้ของ Chiang Mai จึงไม่สามารถแสดงข้อมูลเมืองนี้ได้',
+        ),
         findsOneWidget,
       );
       expect(find.byType(CircularProgressIndicator), findsNothing);
@@ -304,7 +306,9 @@ void main() {
       await tester.pump(const Duration(milliseconds: 20));
 
       expect(
-        find.text('ไม่มีข้อมูลอากาศที่บันทึกไว้สำหรับเมืองนี้'),
+        find.text(
+          'ไม่มีข้อมูลที่บันทึกไว้ของ Bangkok จึงไม่สามารถแสดงข้อมูลเมืองนี้ได้',
+        ),
         findsOneWidget,
       );
       expect(find.byType(CircularProgressIndicator), findsNothing);

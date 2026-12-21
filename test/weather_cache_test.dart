@@ -253,7 +253,7 @@ void main() {
         find.text('Nakhon Ratchasima (Korat): 29.38 °C · overcast clouds'),
         findsOneWidget,
       );
-      expect(find.text('ออฟไลน์ · ข้อมูลที่บันทึกไว้'), findsNothing);
+      expect(find.textContaining('ดึงข้อมูลล่าสุด'), findsNothing);
       expect(find.text('บันทึกข้อมูลลงเครื่องไม่สำเร็จ'), findsNothing);
 
       final cached = await repo.read('nakhon-ratchasima');
@@ -302,15 +302,18 @@ void main() {
       await tester.tap(find.text('โหลดข้อมูลอากาศ'));
       await tester.pumpAndSettle();
 
-      expect(find.text('ออฟไลน์ · ข้อมูลที่บันทึกไว้'), findsOneWidget);
+      expect(
+        find.text(
+          'ข้อมูลที่บันทึกไว้ · ดึงข้อมูลล่าสุด '
+          '${thaiDateTimeLabel(fetchedAt)}',
+        ),
+        findsOneWidget,
+      );
       expect(
         find.text('Nakhon Ratchasima (Korat): 27.17 °C · broken clouds'),
         findsOneWidget,
       );
-      expect(
-        find.text('ดึงข้อมูลเมื่อ ${thaiDateTimeLabel(fetchedAt)}'),
-        findsOneWidget,
-      );
+      expect(find.text('เชื่อมต่อไม่ได้'), findsOneWidget);
       expect(find.byType(CircularProgressIndicator), findsNothing);
     });
 
@@ -350,11 +353,19 @@ void main() {
 
       await tester.pump(const Duration(milliseconds: 20));
 
-      expect(find.text('ออฟไลน์ · ข้อมูลที่บันทึกไว้'), findsOneWidget);
+      expect(
+        find.text(
+          'ข้อมูลที่บันทึกไว้ · ดึงข้อมูลล่าสุด '
+          '${thaiDateTimeLabel(DateTime.utc(2026, 12, 21, 3, 30))}',
+        ),
+        findsOneWidget,
+      );
       expect(
         find.text('Nakhon Ratchasima (Korat): 27.17 °C · broken clouds'),
         findsOneWidget,
       );
+      expect(find.text('หมดเวลารอข้อมูล'), findsOneWidget);
+      expect(find.text('เชื่อมต่อไม่ได้'), findsNothing);
       expect(find.byType(CircularProgressIndicator), findsNothing);
     });
 
@@ -386,7 +397,9 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        find.text('ไม่มีข้อมูลอากาศที่บันทึกไว้สำหรับเมืองนี้'),
+        find.text(
+          'ไม่มีข้อมูลที่บันทึกไว้ของ Bangkok จึงไม่สามารถแสดงข้อมูลเมืองนี้ได้',
+        ),
         findsOneWidget,
       );
       expect(find.byType(CircularProgressIndicator), findsNothing);
@@ -527,7 +540,9 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        find.text('ไม่มีข้อมูลอากาศที่บันทึกไว้สำหรับเมืองนี้'),
+        find.text(
+          'ไม่มีข้อมูลที่บันทึกไว้ของ Bangkok จึงไม่สามารถแสดงข้อมูลเมืองนี้ได้',
+        ),
         findsOneWidget,
       );
       expect(
@@ -582,7 +597,10 @@ void main() {
       await tester.tap(find.text('โหลดข้อมูลอากาศ'));
       await tester.pumpAndSettle();
       expect(
-        find.text('ไม่มีข้อมูลอากาศที่บันทึกไว้สำหรับเมืองนี้'),
+        find.text(
+          'ไม่มีข้อมูลที่บันทึกไว้ของ Nakhon Ratchasima (Korat) '
+          'จึงไม่สามารถแสดงข้อมูลเมืองนี้ได้',
+        ),
         findsOneWidget,
       );
 
@@ -595,7 +613,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        find.text('ไม่มีข้อมูลอากาศที่บันทึกไว้สำหรับเมืองนี้'),
+        find.text(
+          'ไม่มีข้อมูลที่บันทึกไว้ของ Nakhon Ratchasima (Korat) '
+          'จึงไม่สามารถแสดงข้อมูลเมืองนี้ได้',
+        ),
         findsOneWidget,
       );
       expect(
@@ -636,7 +657,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('บันทึกข้อมูลลงเครื่องไม่สำเร็จ'), findsOneWidget);
-      expect(find.text('ออฟไลน์ · ข้อมูลที่บันทึกไว้'), findsNothing);
+      expect(find.textContaining('ดึงข้อมูลล่าสุด'), findsNothing);
       expect(find.byType(CircularProgressIndicator), findsNothing);
     });
 
@@ -672,7 +693,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('บริการตอบกลับข้อผิดพลาด: HTTP 401'), findsOneWidget);
-      expect(find.text('ออฟไลน์ · ข้อมูลที่บันทึกไว้'), findsNothing);
+      expect(find.textContaining('ดึงข้อมูลล่าสุด'), findsNothing);
       expect(
         find.text('Nakhon Ratchasima (Korat): 27.17 °C · broken clouds'),
         findsNothing,
@@ -712,7 +733,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('ข้อมูลอากาศไม่ถูกต้อง'), findsOneWidget);
-      expect(find.text('ออฟไลน์ · ข้อมูลที่บันทึกไว้'), findsNothing);
+      expect(find.textContaining('ดึงข้อมูลล่าสุด'), findsNothing);
       expect(find.byType(CircularProgressIndicator), findsNothing);
     });
 
