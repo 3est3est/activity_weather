@@ -153,6 +153,7 @@ void main() {
       await tester.pumpWidget(
         _panelApp(
           WeatherPanel(
+            cityKey: 'nakhon-ratchasima',
             cityName: 'Nakhon Ratchasima (Korat)',
             latitude: 14.97066,
             longitude: 102.10196,
@@ -198,6 +199,7 @@ void main() {
     await tester.pumpWidget(
       _panelApp(
         WeatherPanel(
+          cityKey: 'nakhon-ratchasima',
           cityName: 'Nakhon Ratchasima (Korat)',
           latitude: 14.97066,
           longitude: 102.10196,
@@ -225,6 +227,7 @@ void main() {
     await tester.pumpWidget(
       _panelApp(
         WeatherPanel(
+          cityKey: 'bangkok',
           cityName: 'Bangkok',
           latitude: 13.75398,
           longitude: 100.50144,
@@ -241,60 +244,72 @@ void main() {
     expect(find.byType(CircularProgressIndicator), findsNothing);
   });
 
-  testWidgets('เชื่อมต่อเครือข่ายไม่ได้แสดงข้อความและหยุด loading', (
-    tester,
-  ) async {
-    final api = WeatherApi(
-      client: MockClient((_) async => throw const SocketException('offline')),
-    );
+  testWidgets(
+    'ออฟไลน์และไม่มี cache แจ้งว่าไม่มีข้อมูลที่บันทึกไว้และหยุด loading',
+    (tester) async {
+      final api = WeatherApi(
+        client: MockClient((_) async => throw const SocketException('offline')),
+      );
 
-    await tester.pumpWidget(
-      _panelApp(
-        WeatherPanel(
-          cityName: 'Chiang Mai',
-          latitude: 18.79038,
-          longitude: 98.98468,
-          apiKey: 'test-key',
-          api: api,
+      await tester.pumpWidget(
+        _panelApp(
+          WeatherPanel(
+            cityKey: 'chiang-mai',
+            cityName: 'Chiang Mai',
+            latitude: 18.79038,
+            longitude: 98.98468,
+            apiKey: 'test-key',
+            api: api,
+          ),
         ),
-      ),
-    );
+      );
 
-    await tester.tap(find.text('โหลดข้อมูลอากาศ'));
-    await tester.pumpAndSettle();
+      await tester.tap(find.text('โหลดข้อมูลอากาศ'));
+      await tester.pumpAndSettle();
 
-    expect(find.text('เชื่อมต่อเครือข่ายไม่ได้'), findsOneWidget);
-    expect(find.byType(CircularProgressIndicator), findsNothing);
-  });
+      expect(
+        find.text('ไม่มีข้อมูลอากาศที่บันทึกไว้สำหรับเมืองนี้'),
+        findsOneWidget,
+      );
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+    },
+  );
 
-  testWidgets('หมดเวลารอข้อมูลแสดงข้อความและหยุด loading', (tester) async {
-    final pending = Completer<http.Response>();
-    final api = WeatherApi(
-      client: MockClient((_) => pending.future),
-      timeout: const Duration(milliseconds: 10),
-    );
+  testWidgets(
+    'timeout และไม่มี cache แจ้งว่าไม่มีข้อมูลที่บันทึกไว้และหยุด loading',
+    (tester) async {
+      final pending = Completer<http.Response>();
+      final api = WeatherApi(
+        client: MockClient((_) => pending.future),
+        timeout: const Duration(milliseconds: 10),
+      );
 
-    await tester.pumpWidget(
-      _panelApp(
-        WeatherPanel(
-          cityName: 'Bangkok',
-          latitude: 13.75398,
-          longitude: 100.50144,
-          apiKey: 'test-key',
-          api: api,
+      await tester.pumpWidget(
+        _panelApp(
+          WeatherPanel(
+            cityKey: 'bangkok',
+            cityName: 'Bangkok',
+            latitude: 13.75398,
+            longitude: 100.50144,
+            apiKey: 'test-key',
+            api: api,
+          ),
         ),
-      ),
-    );
+      );
 
-    await tester.tap(find.text('โหลดข้อมูลอากาศ'));
-    await tester.pump();
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      await tester.tap(find.text('โหลดข้อมูลอากาศ'));
+      await tester.pump();
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
 
-    await tester.pump(const Duration(milliseconds: 20));
+      await tester.pump(const Duration(milliseconds: 20));
 
-    expect(find.text('หมดเวลารอข้อมูล'), findsOneWidget);
-    expect(find.byType(CircularProgressIndicator), findsNothing);
-  });
+      expect(
+        find.text('ไม่มีข้อมูลอากาศที่บันทึกไว้สำหรับเมืองนี้'),
+        findsOneWidget,
+      );
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+    },
+  );
 
   testWidgets('ไม่มี API key แสดงข้อความและไม่ยิง request', (tester) async {
     var requested = false;
@@ -308,6 +323,7 @@ void main() {
     await tester.pumpWidget(
       _panelApp(
         WeatherPanel(
+          cityKey: 'bangkok',
           cityName: 'Bangkok',
           latitude: 13.75398,
           longitude: 100.50144,
