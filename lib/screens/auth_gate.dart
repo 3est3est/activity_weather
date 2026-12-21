@@ -6,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../data/activity_database.dart';
 import '../data/profile_repository.dart';
+import '../data/weather_cache_repository.dart';
 import '../state/activity_store.dart';
 import '../state/auth_actions.dart';
 import '../widgets/result_snack_bar.dart';
@@ -27,6 +28,7 @@ class _AuthGateState extends State<AuthGate> {
   late final Future<Database> _database = openActivityDatabase();
 
   ActivityStore? _store;
+  WeatherCacheRepository? _weatherCacheRepository;
   String? _storeUserId;
   bool _restoring = true;
   User? _user;
@@ -64,7 +66,10 @@ class _AuthGateState extends State<AuthGate> {
     if (user == null) {
       _storeUserId = null;
       if (_store != null && mounted) {
-        setState(() => _store = null);
+        setState(() {
+          _store = null;
+          _weatherCacheRepository = null;
+        });
       }
       return;
     }
@@ -77,7 +82,11 @@ class _AuthGateState extends State<AuthGate> {
     if (_client.auth.currentUser?.id != user.id) return;
 
     final store = ActivityStore(database: db, userId: user.id);
-    setState(() => _store = store);
+    final weatherCache = WeatherCacheRepository(db);
+    setState(() {
+      _store = store;
+      _weatherCacheRepository = weatherCache;
+    });
     await store.load();
   }
 
@@ -121,6 +130,7 @@ class _AuthGateState extends State<AuthGate> {
     if (!mounted) return;
     setState(() {
       _store = null;
+      _weatherCacheRepository = null;
       _storeUserId = null;
     });
   }
@@ -139,6 +149,7 @@ class _AuthGateState extends State<AuthGate> {
       store: _store!,
       onSignOut: _signOut,
       profileRepository: _profileRepository,
+      weatherCacheRepository: _weatherCacheRepository,
     );
   }
 }

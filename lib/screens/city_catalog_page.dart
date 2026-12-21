@@ -2,16 +2,23 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/city_catalog.dart';
 import '../data/weather_api.dart';
+import '../data/weather_cache_repository.dart';
 import '../theme/app_theme.dart';
 import 'weather_page.dart';
 
 const _owmApiKey = String.fromEnvironment('OWM_API_KEY');
 
 class CityCatalogPage extends StatelessWidget {
-  const CityCatalogPage({super.key, this.weatherApi, this.apiKey = _owmApiKey});
+  const CityCatalogPage({
+    super.key,
+    this.weatherApi,
+    this.weatherCache,
+    this.apiKey = _owmApiKey,
+  });
 
   /// ใช้ส่ง API จำลองในเทสต์ ค่าปกติเป็น null แล้ว WeatherPage ใช้ API จริง
   final WeatherApi? weatherApi;
+  final WeatherCacheRepository? weatherCache;
   final String apiKey;
 
   @override
@@ -26,6 +33,7 @@ class CityCatalogPage extends StatelessWidget {
           itemBuilder: (context, index) => _CityCard(
             city: cities[index],
             weatherApi: weatherApi,
+            weatherCache: weatherCache,
             apiKey: apiKey,
           ),
         ),
@@ -38,11 +46,13 @@ class _CityCard extends StatelessWidget {
   const _CityCard({
     required this.city,
     required this.weatherApi,
+    required this.weatherCache,
     required this.apiKey,
   });
 
   final City city;
   final WeatherApi? weatherApi;
+  final WeatherCacheRepository? weatherCache;
   final String apiKey;
 
   @override
@@ -117,6 +127,7 @@ class _CityCard extends StatelessWidget {
                       city: city,
                       apiKey: apiKey,
                       weatherApi: weatherApi,
+                      weatherCache: weatherCache,
                     ),
                   ),
                 );

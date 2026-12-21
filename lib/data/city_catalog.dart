@@ -1,11 +1,15 @@
 class City {
   const City({
+    required this.key,
     required this.name,
     required this.latitude,
     required this.longitude,
     required this.sourceUrl,
     this.referenceUrl = '',
   });
+
+  /// key คงที่สำหรับอ้างอิงเมืองใน cache
+  final String key;
 
   final String name;
   final double latitude;
@@ -20,6 +24,7 @@ class City {
 
 const cities = <City>[
   City(
+    key: 'bangkok',
     name: 'Bangkok',
     latitude: 13.75398,
     longitude: 100.50144,
@@ -27,6 +32,7 @@ const cities = <City>[
     referenceUrl: 'https://en.wikipedia.org/wiki/Bangkok',
   ),
   City(
+    key: 'chiang-mai',
     name: 'Chiang Mai',
     latitude: 18.79038,
     longitude: 98.98468,
@@ -34,6 +40,7 @@ const cities = <City>[
     referenceUrl: 'https://en.wikipedia.org/wiki/Chiang_Mai',
   ),
   City(
+    key: 'nakhon-ratchasima',
     name: 'Nakhon Ratchasima (Korat)',
     latitude: 14.97066,
     longitude: 102.10196,

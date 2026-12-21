@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../data/profile_repository.dart';
+import '../data/weather_cache_repository.dart';
 import '../models/activity.dart';
 import '../state/activity_store.dart';
 import '../widgets/result_snack_bar.dart';
@@ -16,11 +17,13 @@ class ActivityListPage extends StatefulWidget {
     required this.store,
     required this.onSignOut,
     this.profileRepository,
+    this.weatherCacheRepository,
   });
 
   final ActivityStore store;
   final Future<void> Function() onSignOut;
   final ProfileRepository? profileRepository;
+  final WeatherCacheRepository? weatherCacheRepository;
 
   @override
   State<ActivityListPage> createState() => _ActivityListPageState();
@@ -111,7 +114,10 @@ class _ActivityListPageState extends State<ActivityListPage> {
   void _openCityCatalog() {
     Navigator.push<void>(
       context,
-      MaterialPageRoute<void>(builder: (context) => const CityCatalogPage()),
+      MaterialPageRoute<void>(
+        builder: (context) =>
+            CityCatalogPage(weatherCache: widget.weatherCacheRepository),
+      ),
     );
   }
 

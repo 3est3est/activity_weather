@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/city_catalog.dart';
 import '../data/weather_api.dart';
+import '../data/weather_cache_repository.dart';
 import '../widgets/weather_panel.dart';
 
 class WeatherPage extends StatelessWidget {
@@ -10,6 +11,7 @@ class WeatherPage extends StatelessWidget {
     required this.city,
     required this.apiKey,
     this.weatherApi,
+    this.weatherCache,
   });
 
   final City city;
@@ -17,6 +19,7 @@ class WeatherPage extends StatelessWidget {
 
   /// ใช้ส่ง API จำลองในเทสต์ ค่าปกติเป็น null แล้ว WeatherPanel สร้างเอง
   final WeatherApi? weatherApi;
+  final WeatherCacheRepository? weatherCache;
 
   @override
   Widget build(BuildContext context) {
@@ -51,11 +54,13 @@ class WeatherPage extends StatelessWidget {
                     ),
                     const SizedBox(height: 16),
                     WeatherPanel(
+                      cityKey: city.key,
                       cityName: city.name,
                       latitude: city.latitude,
                       longitude: city.longitude,
                       apiKey: apiKey,
                       api: weatherApi,
+                      cache: weatherCache,
                     ),
                   ],
                 ),

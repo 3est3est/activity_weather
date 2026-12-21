@@ -4,19 +4,25 @@ import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/weather_api.dart';
+import '../data/weather_cache_repository.dart';
 import '../models/weather_snapshot.dart';
 import '../theme/app_theme.dart';
+import '../utils/thai_date.dart';
 
 class WeatherPanel extends StatefulWidget {
   const WeatherPanel({
     super.key,
+    required this.cityKey,
     required this.cityName,
     required this.latitude,
     required this.longitude,
     required this.apiKey,
     this.api,
+    this.cache,
+    this.now,
   });
 
+  final String cityKey;
   final String cityName;
   final double latitude;
   final double longitude;
@@ -24,6 +30,10 @@ class WeatherPanel extends StatefulWidget {
 
   /// ใช้ส่ง API จำลองในเทสต์ ค่าปกติเป็น null แล้วสร้าง WeatherApi เอง
   final WeatherApi? api;
+  final WeatherCacheRepository? cache;
+
+  /// ใช้กำหนดเวลาที่ดึงในเทสต์ ค่าปกติเป็น null แล้วใช้ DateTime.now()
+  final DateTime Function()? now;
 
   @override
   State<WeatherPanel> createState() => _WeatherPanelState();
@@ -33,13 +43,65 @@ class _WeatherPanelState extends State<WeatherPanel> {
   bool loading = false;
   String? error;
   WeatherSnapshot? result;
+  CachedWeather? cachedResult;
+  bool saveFailed = false;
+  int _requestId = 0;
+
+  @override
+  void didUpdateWidget(covariant WeatherPanel oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.cityKey != widget.cityKey ||
+        oldWidget.cityName != widget.cityName ||
+        oldWidget.latitude != widget.latitude ||
+        oldWidget.longitude != widget.longitude) {
+      _requestId++;
+      loading = false;
+      error = null;
+      result = null;
+      cachedResult = null;
+      saveFailed = false;
+    }
+  }
+
+  bool _matchesCity(CachedWeather cached) {
+    if (cached.cityKey != widget.cityKey ||
+        cached.cityName != widget.cityName) {
+      return false;
+    }
+    final latDiff = (cached.snapshot.latitude - widget.latitude).abs();
+    final lonDiff = (cached.snapshot.longitude - widget.longitude).abs();
+    return latDiff <= 0.1 && lonDiff <= 0.1;
+  }
+
+  Future<void> _loadCached(int requestId) async {
+    CachedWeather? cached;
+    final cache = widget.cache;
+    if (cache != null) {
+      try {
+        cached = await cache.read(widget.cityKey);
+      } catch (_) {
+        cached = null;
+      }
+    }
+    if (!mounted || requestId != _requestId) return;
+    setState(() {
+      if (cached != null && _matchesCity(cached)) {
+        cachedResult = cached;
+      } else {
+        error = 'ไม่มีข้อมูลอากาศที่บันทึกไว้สำหรับเมืองนี้';
+      }
+    });
+  }
 
   Future<void> loadWeather() async {
     if (loading) return;
+    final requestId = ++_requestId;
     setState(() {
       loading = true;
       error = null;
       result = null;
+      cachedResult = null;
+      saveFailed = false;
     });
     try {
       final value = await (widget.api ?? WeatherApi()).fetch(
@@ -47,25 +109,81 @@ class _WeatherPanelState extends State<WeatherPanel> {
         longitude: widget.longitude,
         apiKey: widget.apiKey,
       );
-      if (!mounted) return;
+      if (!mounted || requestId != _requestId) return;
+      var failedToSave = false;
+      final cache = widget.cache;
+      if (cache != null) {
+        try {
+          final fetchedAtUtc = (widget.now?.call() ?? DateTime.now()).toUtc();
+          await cache.save(
+            cityKey: widget.cityKey,
+            cityName: widget.cityName,
+            snapshot: value,
+            fetchedAtUtc: fetchedAtUtc,
+          );
+        } catch (_) {
+          failedToSave = true;
+        }
+        if (!mounted || requestId != _requestId) return;
+      }
       setState(() {
         result = value;
+        saveFailed = failedToSave;
       });
     } on TimeoutException {
-      if (mounted) setState(() => error = 'หมดเวลารอข้อมูล');
+      await _loadCached(requestId);
     } on SocketException {
-      if (mounted) setState(() => error = 'เชื่อมต่อเครือข่ายไม่ได้');
+      await _loadCached(requestId);
     } on HttpException catch (e) {
-      if (mounted) {
+      if (mounted && requestId == _requestId) {
         setState(() => error = 'บริการตอบกลับข้อผิดพลาด: ${e.message}');
       }
     } on FormatException {
-      if (mounted) setState(() => error = 'ข้อมูลอากาศไม่ถูกต้อง');
+      if (mounted && requestId == _requestId) {
+        setState(() => error = 'ข้อมูลอากาศไม่ถูกต้อง');
+      }
     } catch (_) {
-      if (mounted) setState(() => error = 'ไม่สามารถดึงข้อมูลอากาศได้');
+      if (mounted && requestId == _requestId) {
+        setState(() => error = 'ไม่สามารถดึงข้อมูลอากาศได้');
+      }
     } finally {
-      if (mounted) setState(() => loading = false);
+      if (mounted && requestId == _requestId) {
+        setState(() => loading = false);
+      }
     }
+  }
+
+  Widget _snapshotBox({
+    required Color background,
+    required Color foreground,
+    required IconData icon,
+    required WeatherSnapshot snapshot,
+  }) {
+    final theme = Theme.of(context);
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, color: foreground, size: 22),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              '${widget.cityName}: ${snapshot.temperature} °C · '
+              '${snapshot.description}',
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: foreground,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -111,30 +229,98 @@ class _WeatherPanelState extends State<WeatherPanel> {
 
     final snapshot = result;
     if (snapshot != null) {
+      final box = _snapshotBox(
+        background: successContainerColor,
+        foreground: onSuccessContainerColor,
+        icon: Icons.cloud_done_rounded,
+        snapshot: snapshot,
+      );
+      if (!saveFailed) return box;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          box,
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              Icon(Icons.error_outline_rounded, size: 16, color: scheme.error),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  'บันทึกข้อมูลลงเครื่องไม่สำเร็จ',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: scheme.error,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      );
+    }
+
+    final cached = cachedResult;
+    if (cached != null) {
       return Container(
         width: double.infinity,
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: successContainerColor,
+          color: scheme.secondaryContainer,
           borderRadius: BorderRadius.circular(16),
         ),
-        child: Row(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Icon(
-              Icons.cloud_done_rounded,
-              color: onSuccessContainerColor,
-              size: 22,
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                '${widget.cityName}: ${snapshot.temperature} °C · '
-                '${snapshot.description}',
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: onSuccessContainerColor,
-                  fontWeight: FontWeight.w600,
+            Row(
+              children: [
+                Icon(
+                  Icons.history_rounded,
+                  color: scheme.onSecondaryContainer,
+                  size: 22,
                 ),
-              ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    '${cached.cityName}: ${cached.snapshot.temperature} °C · '
+                    '${cached.snapshot.description}',
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: scheme.onSecondaryContainer,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: scheme.surface,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    'ออฟไลน์ · ข้อมูลที่บันทึกไว้',
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                Text(
+                  'ดึงข้อมูลเมื่อ ${thaiDateTimeLabel(cached.fetchedAtUtc)}',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: scheme.onSecondaryContainer.withValues(alpha: 0.8),
+                  ),
+                ),
+              ],
             ),
           ],
         ),
