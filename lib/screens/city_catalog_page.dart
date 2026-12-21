@@ -1,10 +1,18 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../data/city_catalog.dart';
+import '../data/weather_api.dart';
 import '../theme/app_theme.dart';
+import '../widgets/weather_panel.dart';
+
+const _owmApiKey = String.fromEnvironment('OWM_API_KEY');
 
 class CityCatalogPage extends StatelessWidget {
-  const CityCatalogPage({super.key});
+  const CityCatalogPage({super.key, this.weatherApi, this.apiKey = _owmApiKey});
+
+  /// ใช้ส่ง API จำลองในเทสต์ ค่าปกติเป็น null แล้ว WeatherPanel สร้างเอง
+  final WeatherApi? weatherApi;
+  final String apiKey;
 
   @override
   Widget build(BuildContext context) {
@@ -15,7 +23,11 @@ class CityCatalogPage extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
           itemCount: cities.length,
           separatorBuilder: (context, index) => const SizedBox(height: 12),
-          itemBuilder: (context, index) => _CityCard(city: cities[index]),
+          itemBuilder: (context, index) => _CityCard(
+            city: cities[index],
+            weatherApi: weatherApi,
+            apiKey: apiKey,
+          ),
         ),
       ),
     );
@@ -23,9 +35,15 @@ class CityCatalogPage extends StatelessWidget {
 }
 
 class _CityCard extends StatelessWidget {
-  const _CityCard({required this.city});
+  const _CityCard({
+    required this.city,
+    required this.weatherApi,
+    required this.apiKey,
+  });
 
   final City city;
+  final WeatherApi? weatherApi;
+  final String apiKey;
 
   @override
   Widget build(BuildContext context) {
@@ -89,6 +107,14 @@ class _CityCard extends StatelessWidget {
                   ),
                 ),
               ],
+            ),
+            const SizedBox(height: 14),
+            WeatherPanel(
+              cityName: city.name,
+              latitude: city.latitude,
+              longitude: city.longitude,
+              apiKey: apiKey,
+              api: weatherApi,
             ),
           ],
         ),
