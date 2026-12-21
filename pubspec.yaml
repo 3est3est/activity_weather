@@ -38,6 +38,7 @@ dependencies:
   material_3_expressive: ^1.2.4
   sqflite: ^2.4.6
   path: ^1.9.1
+  http: ^1.6.0
 
   material_ui: any
   cupertino_ui: any
